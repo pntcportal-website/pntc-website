@@ -61,6 +61,8 @@ const redirects = [
 const isPattern = l => !l.startsWith('#') && /[*:]/.test(l.trim().split(/\s+/)[0]);
 const ordered = [...redirects.filter(l => !isPattern(l)), ...redirects.filter(isPattern)];
 fs.writeFileSync(path.join(DIST, '_redirects'), ordered.join('\n') + '\n');
+// the guide to the site for AI assistants, written from the pages themselves
+try { fs.writeFileSync(path.join(DIST, 'llms.txt'), require('./llms-txt').build()); } catch (e) { console.warn('llms.txt was not written:', e.message); } // never stops a deploy
 // keep the admin pages and the API out of search engines
 fs.writeFileSync(path.join(DIST, '_headers'), '/admin/*\n  X-Robots-Tag: noindex\n');
 console.log(`dist ready: ${files} files, ${(bytes / 1048576).toFixed(1)} MB`);
