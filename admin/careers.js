@@ -87,6 +87,9 @@ function checkAnswers(form, body, files) {
 // Only openings marked Open appear on the website. Drafts and closed openings stay in the admin.
 const isOpen = i => (i.status || 'open') === 'open';
 
+// Each opening has its own page at /careers/<slug> (made by tools/schema.js at build), so Google Jobs can list it.
+const jobSlug = i => (String(i.title || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'opening') + '-' + String(i.id || '').slice(0, 8);
+
 // ── Cards on the Careers page ─────────────────────────────────────
 function card(i) {
   const type = i.badgeType || 'Full-Time';
@@ -96,7 +99,7 @@ function card(i) {
     + `<h3 class="job-title">${esc(i.title)}</h3>`
     + `<p class="job-meta">${PIN}<span>${esc(location)}</span></p>`
     + `<p class="job-desc">${esc(i.description)}</p>`
-    + `<a class="job-apply" href="/careers-apply?job=${encodeURIComponent(i.id || '')}">Apply for this role <span aria-hidden="true">&rarr;</span></a>`
+    + `<a class="job-apply" href="/careers/${jobSlug(i)}">Apply for this role <span aria-hidden="true">&rarr;</span></a>`
     + `</article>`;
 }
 
@@ -110,9 +113,9 @@ function jobsData(items) {
   return JSON.stringify({
     jobs: (items || []).filter(isOpen).map(i => ({
       id: i.id, title: i.title || '', department: i.department || '', location: i.location || 'Dasmariñas, Cavite',
-      badgeType: i.badgeType || 'Full-Time', description: i.description || '', form: normalizeForm(i.form),
+      badgeType: i.badgeType || 'Full-Time', description: i.description || '', posted: i.createdAt ? String(i.createdAt).slice(0, 10) : undefined, form: normalizeForm(i.form),
     })),
   }, null, 1) + '\n';
 }
 
-module.exports = { build, card, jobsData, normalizeForm, checkAnswers, isOpen, DEFAULT_FORM, FIELD_TYPES, HR_EMAIL };
+module.exports = { build, card, jobSlug, jobsData, normalizeForm, checkAnswers, isOpen, DEFAULT_FORM, FIELD_TYPES, HR_EMAIL };

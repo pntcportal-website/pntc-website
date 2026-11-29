@@ -178,7 +178,7 @@ const BODY = `<section id="page-banner" class="pntc-sub">
     var p=null;try{p=JSON.parse(localStorage.getItem('pntc-career-preview')||'null');}catch(_){}
     return p?render(p):none('Nothing to preview. Open the preview again from the admin console.');
   }
-  var id=qs.get('job');
+  var id=qs.get('job')||root.getAttribute('data-job');
   if(!id)return none('Choose an opening on the Careers page to apply.');
   fetch('/careers-jobs.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{jobs:[]};}).then(function(d){
     var j=(d.jobs||[]).filter(function(x){return x.id===id;})[0];
