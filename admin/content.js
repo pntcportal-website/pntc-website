@@ -121,7 +121,14 @@ const PNSC_PAGES = ['philnautical.html', 'philnautical-onboard-training.html'].m
 const TRAINING_PAGES = ['index.html', 'maritime-courses.html', 'assessment.html', 'review-app.html', 'corporate.html', 'tesda.html'].map(f => 'PNTC Maritime Training and Assessment Center/' + f);
 const MAIN_SOCIAL_PAGES = ['index.html', 'about.html', 'about-history.html', 'about-leadership.html', 'careers.html', 'careers-apply.html', 'philnautical.html', 'philnautical-onboard-training.html'].map(f => 'PNTC Main Landing Page/' + f);
 
+// the pages that related links can point to (see PLAN in tools/internal-links.js)
+const LINKS = [['programs', 'Degree programs in Dasmariñas, Cavite'], ['admissions', 'How to apply to PNTC Colleges'], ['colleges', 'Our colleges and their missions'], ['studentLife', 'Student life and campus facilities'], ['research', 'Research and recognition'], ['calendar', 'College academic calendar'], ['directory', 'College office directory'], ['news', 'PNTC Colleges news and blog'], ['college', 'PNTC Colleges Dasmariñas'], ['strands', 'Senior High School strands'], ['shsAdmissions', 'How to enroll in Senior High School'], ['shsLife', 'Student life in Senior High School'], ['shsCalendar', 'Senior High School academic calendar'], ['shsDirectory', 'Senior High School contact directory'], ['shs', 'PNTC Senior High School'], ['courses', 'STCW and MARINA training courses in Manila'], ['assessment', 'Maritime practical assessments'], ['review', 'PNTC Maritime Review App'], ['training', 'PNTC Maritime Training and Assessment Center'], ['onboard', 'On Board Training Program for cadets'], ['pnsc', 'PhilNautical Shipping Corporation'], ['about', 'About PNTC Colleges'], ['history', 'History of PNTC Colleges'], ['leadership', 'The people who lead PNTC'], ['careers', 'Careers at PNTC Colleges']];
+
 const GROUPS = [
+  { id: 'related-links', site: 'All Pages', title: 'Related links', note: 'The cards at the end of every page that lead visitors and search engines to related pages. Each page shows the cards that fit it. Changes appear after the site finishes updating, in about two minutes.', files: ['content/related-links.html'], fields: [
+    T('links.heading', 'Heading on pages'), T('links.heading.post', 'Heading on blog posts'), T('links.heading.news', 'Heading above other blog posts'), P('links.program.desc', 'Text under a degree program on blog posts'),
+    ...LINKS.flatMap(([k, name]) => [T(`links.${k}.title`, `${name}, card title`), P(`links.${k}.desc`, `${name}, card text`)]),
+  ] },
   { id: 'main-hero', site: 'Main Site', title: 'Home page hero', files: ['PNTC Main Landing Page/index.html'], fields: [
     T('main.hero.pill', 'Small tag above the headline'),
     T('main.hero.line1', 'Headline, line 1'), T('main.hero.line2', 'Headline, line 2 (gold)'), T('main.hero.line3', 'Headline, line 3'),

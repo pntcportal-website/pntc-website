@@ -41,6 +41,11 @@ function copyDir(src, dst) {
 }
 for (const [from, to] of MAP) copyDir(path.join(ROOT, from), path.join(DIST, to));
 
+// structured data, share tags, job pages and the sitemap, then internal links (a problem here never stops a deploy)
+let addressRules = [];
+try { require('./schema').apply(); } catch (e) { console.warn('schema was not written:', e.message); }
+try { const links = require('./internal-links'); links.apply(); addressRules = links.addressRules(); } catch (e) { console.warn('internal links were not written:', e.message); }
+
 // addresses that are not simply folder/file names
 const enc = s => s.split('/').map(encodeURIComponent).join('/');
 const redirects = [
@@ -48,23 +53,25 @@ const redirects = [
   '/about/history     /about-history  200',
   '/about/leadership  /about-leadership  200',
   '/philnautical/onboard-training  /philnautical-onboard-training  200',
-  '/maritime        /training/  302',
-  '/maritime/       /training/  302',
-  '/maritime/*      /training/:splat  200',
+  '/maritime        /training/  301',
+  '/maritime/       /training/  301',
+  '/maritime/*      /training/:splat  301',
   // the admin Images screen previews files by their folder names
   ...MAP.map(([from, to]) => `/site-files/${enc(from)}/*  /${to ? to + '/' : ''}:splat  200`),
   // old WordPress addresses, moved to their new pages (tools/old-site-redirects.js)
   ...require('./old-site-redirects').lines(),
+  // one official address per page: /page.html, /page/ and the file names go to it
+  ...addressRules,
 ];
 // Cloudflare reads at most 100 rules with * or :placeholders, and counts every rule after the first one of those
 // against that limit, so exact addresses go first and the pattern rules last (each group keeps its order)
 const isPattern = l => !l.startsWith('#') && /[*:]/.test(l.trim().split(/\s+/)[0]);
 const ordered = [...redirects.filter(l => !isPattern(l)), ...redirects.filter(isPattern)];
 fs.writeFileSync(path.join(DIST, '_redirects'), ordered.join('\n') + '\n');
-// structured data, share tags, job pages and the sitemap (never stops a deploy)
-try { require('./schema').apply(); } catch (e) { console.warn('schema was not written:', e.message); }
 // the guide to the site for AI assistants, written from the pages themselves
 try { fs.writeFileSync(path.join(DIST, 'llms.txt'), require('./llms-txt').build()); } catch (e) { console.warn('llms.txt was not written:', e.message); } // never stops a deploy
 // keep the admin pages and the API out of search engines
-fs.writeFileSync(path.join(DIST, '_headers'), '/admin/*\n  X-Robots-Tag: noindex\n');
+fs.writeFileSync(path.join(DIST, '_headers'), '/admin/*\n  X-Robots-Tag: noindex\n'
+  // the copies of the site on workers.dev stay out of search engines, only www.pntc.edu.ph is listed
+  + 'https://:project.:account.workers.dev/*\n  X-Robots-Tag: noindex\n');
 console.log(`dist ready: ${files} files, ${(bytes / 1048576).toFixed(1)} MB`);

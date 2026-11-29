@@ -156,6 +156,11 @@
       it.label.replace('&', '&amp;') + '</a></li>';
   }).join('') + '</ul>';
 
-  function mount() { document.body.insertBefore(bar, document.body.firstChild); }
+  // the build writes this menu in the page for crawlers (tools/internal-links.js), this copy takes its place
+  function mount() {
+    var old = document.getElementById('pntc-gnav');
+    if (old) old.parentNode.removeChild(old);
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 })();
